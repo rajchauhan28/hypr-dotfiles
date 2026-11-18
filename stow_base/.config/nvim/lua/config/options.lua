@@ -42,11 +42,43 @@ vim.opt.timeoutlen = 300
 vim.opt.undofile = true
 vim.opt.swapfile = false
 
+-- Remote-plugin providers: no installed plugin uses them (no rplugin/ dirs),
+-- so skip loading them (faster startup, no checkhealth warnings)
+vim.g.loaded_python3_provider = 0
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_ruby_provider = 0
+
 -- Native EditorConfig integration
 vim.g.editorconfig = true
 
 -- Clean end-of-buffer indicator
-vim.opt.fillchars = { eob = " " }
+vim.opt.fillchars = { eob = " ", fold = " " }
+
+-- Folding by syntax tree (functions, classes, blocks, markdown sections).
+-- Buffers without a treesitter parser simply get no folds. All open on start.
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.opt.foldtext = "" -- show the folded line with its normal highlighting
+vim.opt.foldlevel = 99
+vim.opt.foldlevelstart = 99
+
+-- Prose buffers: soft-wrap at word boundaries, spell check, move by screen line
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("UserProse", { clear = true }),
+  pattern = { "markdown", "text", "gitcommit" },
+  callback = function(ev)
+    vim.opt_local.wrap = true
+    vim.opt_local.linebreak = true
+    vim.opt_local.breakindent = true
+    vim.opt_local.spell = true
+    vim.opt_local.spelllang = "en"
+    -- j/k follow wrapped lines unless a count is given (5j still jumps 5 real lines)
+    for _, key in ipairs({ "j", "k" }) do
+      vim.keymap.set({ "n", "x" }, key, "v:count == 0 ? 'g" .. key .. "' : '" .. key .. "'", { buffer = ev.buf, expr = true })
+    end
+  end,
+})
 -- Toggle Auto Suggestions (nvim-cmp)
 vim.api.nvim_create_user_command("ToggleAutoSuggest", function()
   if vim.g.cmp_enabled == false then

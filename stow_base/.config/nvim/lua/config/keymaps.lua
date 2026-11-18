@@ -35,10 +35,7 @@ map("v", "K", ":m '<-2<cr>gv=gv", { desc = "Move Block Up" })
 -- Paste over selection without losing current paste register
 map("v", "<leader>p", '"_d"+P', { desc = "Paste Over (Preserve Register)" })
 
--- Explicit System Clipboard Yanking & VS Code Style Copy/Paste
-map({ "n", "v" }, "<leader>y", '"+y', { desc = "Yank to System Clipboard" })
-map("n", "<leader>Y", '"+Y', { desc = "Yank Line to System Clipboard" })
-
+-- VS Code Style Copy/Paste (plain y/p already use the system clipboard: clipboard=unnamedplus)
 -- Ctrl+Shift+C and Ctrl+Shift+V for Copy and Paste
 map("v", "<C-S-c>", '"+y', { desc = "Copy to System Clipboard" })
 map("n", "<C-S-v>", '"+p', { desc = "Paste from System Clipboard" })
@@ -55,32 +52,6 @@ map("n", "<leader>sh", "<C-w>s", { desc = "Split Window Horizontally" })
 map("n", "<leader>se", "<C-w>=", { desc = "Equalize Split Sizes" })
 map("n", "<leader>sx", "<cmd>close<cr>", { desc = "Close Split" })
 map("n", "<leader>sm", "<cmd>MaximizerToggle<cr>", { desc = "Maximize/Restore Split" })
-
--- Synchronized Code Side Preview (Real Letters & Exact Line Tracking)
-local side_preview_win = nil
-local function toggle_side_preview()
-  if side_preview_win and vim.api.nvim_win_is_valid(side_preview_win) then
-    vim.api.nvim_win_close(side_preview_win, true)
-    side_preview_win = nil
-    return
-  end
-  local cur_win = vim.api.nvim_get_current_win()
-  vim.cmd("rightbelow vsplit")
-  side_preview_win = vim.api.nvim_get_current_win()
-  vim.api.nvim_win_set_width(side_preview_win, 32)
-  vim.wo[side_preview_win].number = false
-  vim.wo[side_preview_win].relativenumber = false
-  vim.wo[side_preview_win].signcolumn = "no"
-  vim.wo[side_preview_win].wrap = false
-  vim.wo[side_preview_win].cursorline = true
-  vim.wo[side_preview_win].winhighlight = "Normal:MiniMapNormal,NormalNC:MiniMapNormal"
-  vim.wo[cur_win].scrollbind = true
-  vim.wo[side_preview_win].scrollbind = true
-  vim.api.nvim_set_current_win(cur_win)
-end
-
-vim.api.nvim_create_user_command("SidePreview", toggle_side_preview, { desc = "Toggle Synchronized Code Side Preview" })
-map("n", "<leader>sp", toggle_side_preview, { desc = "Toggle Synchronized Code Side Preview" })
 
 -- Navigate between splits (seamless modal jumping)
 map("n", "<C-h>", "<C-w>h", { desc = "Go to Left Window" })
@@ -106,11 +77,9 @@ map("n", "<leader>ba", "<cmd>%bd|e#|bd#<cr>", { desc = "Close Other Buffers" })
 
 -- ---------------------------------------------------------------------------
 -- File & Directory Exploration (Oil & Telescope)
+-- Oil's `-` and <leader>o are defined in its plugin spec (plugins/ui.lua)
 -- ---------------------------------------------------------------------------
-map("n", "-", "<cmd>Oil<cr>", { desc = "Open Parent Directory (Oil)" })
-map("n", "<leader>o", "<cmd>Oil<cr>", { desc = "Open File Manager (Oil)" })
 map("n", "<leader>e", "<cmd>Neotree toggle<cr>", { desc = "Toggle Neo-tree" })
-map("n", "<leader>fb", "<cmd>Telescope file_browser<cr>", { desc = "Browse Folders (Telescope)" })
 map("n", "<leader>ff", "<cmd>Telescope find_files<cr>", { desc = "Find Files" })
 map("n", "<leader>fg", "<cmd>Telescope live_grep<cr>", { desc = "Search Text Across Project" })
 map("n", "<leader>fr", "<cmd>Telescope oldfiles<cr>", { desc = "Recent Files" })
@@ -188,10 +157,11 @@ end, { desc = "Open Media under cursor in MPV" })
 -- ---------------------------------------------------------------------------
 -- Code Comments
 -- ---------------------------------------------------------------------------
-map("n", "<C-/>", function() require("Comment.api").toggle.linewise.current() end, { desc = "Toggle Comment" })
-map("v", "<C-/>", "<ESC><cmd>lua require('Comment.api').toggle.linewise(vim.fn.visualmode())<CR>", { desc = "Toggle Comment" })
-map("n", "<C-_>", function() require("Comment.api").toggle.linewise.current() end, { desc = "Toggle Comment" })
-map("v", "<C-_>", "<ESC><cmd>lua require('Comment.api').toggle.linewise(vim.fn.visualmode())<CR>", { desc = "Toggle Comment" })
+-- Neovim's built-in commenting (gcc / gc); <C-_> is what some terminals send for Ctrl-/
+for _, lhs in ipairs({ "<C-/>", "<C-_>" }) do
+  map("n", lhs, "gcc", { remap = true, desc = "Toggle Comment" })
+  map("x", lhs, "gc", { remap = true, desc = "Toggle Comment" })
+end
 
 -- ---------------------------------------------------------------------------
 -- Quick Polyglot Code Runner (<leader>r)
@@ -241,6 +211,27 @@ map("n", "<leader>th", "<cmd>ToggleTerm direction=horizontal<cr>", { desc = "Hor
 map("n", "<leader>tv", "<cmd>ToggleTerm direction=vertical<cr>", { desc = "Vertical Terminal" })
 map("n", "<leader>tt", "<cmd>ToggleTerm direction=tab<cr>", { desc = "Tab Terminal" })
 map("n", "<leader>ta", "<cmd>ToggleTermToggleAll<cr>", { desc = "Toggle All Terminals" })
+
+-- LazyGit in a floating terminal (opens in the current working directory)
+local lazygit
+map("n", "<leader>gg", function()
+  if vim.fn.executable("lazygit") == 0 then
+    vim.notify("lazygit is not installed (pacman -S lazygit)", vim.log.levels.WARN)
+    return
+  end
+  lazygit = lazygit or require("toggleterm.terminal").Terminal:new({
+    cmd = "lazygit",
+    direction = "float",
+    hidden = true,
+    float_opts = {
+      border = "curved",
+      width = function() return math.floor(vim.o.columns * 0.9) end,
+      height = function() return math.floor(vim.o.lines * 0.9) end,
+    },
+    on_exit = function() lazygit = nil end,
+  })
+  lazygit:toggle()
+end, { desc = "LazyGit" })
 
 -- ---------------------------------------------------------------------------
 -- Wallpaper & Pywal Dynamic Theme Controls

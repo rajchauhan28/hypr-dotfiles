@@ -10,92 +10,165 @@ local function setup_highlights()
   vim.api.nvim_set_hl(0, "KbdBorder", { fg = "#7aa2f7" })
 end
 
-local shortcuts_data = {
-  { category = "SPLITS & WINDOWS", items = {
-    { desc = "Split Window Vertically",           keys = "[ ␣ Space ] [ s ] [ v ]" },
-    { desc = "Split Window Horizontally",         keys = "[ ␣ Space ] [ s ] [ h ]" },
-    { desc = "Equalize Split Sizes",              keys = "[ ␣ Space ] [ s ] [ e ]" },
-    { desc = "Close Current Split Window",        keys = "[ ␣ Space ] [ s ] [ x ]" },
-    { desc = "Maximize / Restore Split Toggle",   keys = "[ ␣ Space ] [ s ] [ m ]" },
-    { desc = "Navigate Left / Down / Up / Right", keys = "[ 󰘵 Ctrl ] + [ h / j / k / l ]" },
-    { desc = "Resize Split Height / Width",       keys = "[ 󰘵 Ctrl ] + [ ↑ / ↓ / ← / → ]" },
-  }},
-  { category = "FILES & FOLDERS", items = {
-    { desc = "Edit Folder like Buffer (Oil)",     keys = "[ - ]  or  [ ␣ Space ] [ o ]" },
-    { desc = "Fuzzy Find Files (Telescope)",      keys = "[ ␣ Space ] [ f ] [ f ]" },
-    { desc = "Live Grep Search Across Project",   keys = "[ ␣ Space ] [ f ] [ g ]" },
-    { desc = "Browse Recent Files",               keys = "[ ␣ Space ] [ f ] [ r ]" },
-    { desc = "Interactive Folder Browser",        keys = "[ ␣ Space ] [ f ] [ b ]" },
-    { desc = "Toggle Neo-tree Drawer",            keys = "[ ␣ Space ] [ e ]" },
-  }},
-  { category = "BUFFERS & TABS", items = {
-    { desc = "Next / Previous Buffer",            keys = "[ ] ] [ b ]  /  [ [ ] [ b ]" },
-    { desc = "Cycle Buffer Tabs",                 keys = "[ 󰌌 Tab ]  /  [ 󰘶 Shift ] [ 󰌌 Tab ]" },
-    { desc = "Close Current Buffer",              keys = "[ ␣ Space ] [ b ] [ d ]" },
-    { desc = "Close All Other Buffers",           keys = "[ ␣ Space ] [ b ] [ a ]" },
-  }},
-  { category = "MODAL EDITING", items = {
-    { desc = "Move Selected Block Down / Up",     keys = "[ 󰘶 Shift ] + [ J / K ]" },
-    { desc = "Scroll Half-Page (Centered)",       keys = "[ 󰘵 Ctrl ] + [ d / u ]" },
-    { desc = "Next / Prev Search Match",          keys = "[ n ]  /  [ 󰘶 Shift ] [ N ]" },
-    { desc = "Copy to System Clipboard",          keys = "[ 󰘵 Ctrl ] [ 󰘶 Shift ] + [ c ]" },
-    { desc = "Paste from System Clipboard",       keys = "[ 󰘵 Ctrl ] [ 󰘶 Shift ] + [ v ]" },
-    { desc = "Yank to System Clipboard",          keys = "[ ␣ Space ] [ y ]" },
-    { desc = "Yank Line to System Clipboard",     keys = "[ ␣ Space ] [ Y ]" },
-    { desc = "Paste Over (Preserve Register)",    keys = "[ ␣ Space ] [ p ]" },
-    { desc = "Delete Char (No Register)",         keys = "[ x ]" },
-    { desc = "Toggle Line Comment",               keys = "[ 󰘵 Ctrl ] + [ / ]" },
-  }},
-  { category = "LSP & CODE INTELLIGENCE", items = {
-    { desc = "Go to Definition",                  keys = "[ g ] [ d ]" },
-    { desc = "Go to Declaration",                 keys = "[ g ] [ D ]" },
-    { desc = "Find References in Telescope",      keys = "[ g ] [ r ]" },
-    { desc = "Go to Implementation",              keys = "[ g ] [ i ]" },
-    { desc = "Hover Documentation",               keys = "[ 󰘶 Shift ] [ K ]" },
-    { desc = "Trigger Code Actions",              keys = "[ ␣ Space ] [ c ] [ a ]" },
-    { desc = "Smart Symbol Rename",               keys = "[ ␣ Space ] [ r ] [ n ]" },
-    { desc = "Format Buffer (Official Standards)",keys = "[ ␣ Space ] [ c ] [ f ]" },
-    { desc = "Show Line Diagnostic Details",      keys = "[ g ] [ l ]  or  [ ␣ Space ] [ d ]" },
-    { desc = "Next / Previous Diagnostic",        keys = "[ ] ] [ d ]  /  [ [ ] [ d ]" },
-    { desc = "Next / Prev Symbol Usage (Highlight)",keys = "[ ] ] [ ] ]  /  [ [ ] [ [ ]" },
-    { desc = "Toggle Code Outline (Symbols)",     keys = "[ ␣ Space ] [ c ] [ o ]" },
-    { desc = "Run Active Code File",              keys = "[ ␣ Space ] [ r ]" },
-  }},
-  { category = "SIDE PREVIEW & MINIMAP", items = {
-    { desc = "Toggle Minimap (Rust code-minimap)", keys = "[ ␣ Space ] [ m ] [ m ]" },
-    { desc = "Refresh Minimap Window",            keys = "[ ␣ Space ] [ m ] [ r ]" },
-    { desc = "Close Minimap Window",              keys = "[ ␣ Space ] [ m ] [ c ]" },
-    { desc = "Toggle Synchronized Code Side Preview", keys = "[ ␣ Space ] [ s ] [ p ]" },
-    { desc = "Toggle Code Outline (Symbols)",         keys = "[ ␣ Space ] [ c ] [ o ]" },
-  }},
-  { category = "MARKDOWN & MEDIA", items = {
-    { desc = "Toggle Live Browser Preview",       keys = "[ ␣ Space ] [ m ] [ p ]" },
-    { desc = "Toggle In-Buffer Rendered Markdown",keys = "[ ␣ Space ] [ m ] [ r ]" },
-    { desc = "Export Markdown to PDF (Pandoc)",   keys = "[ ␣ Space ] [ m ] [ e ] [ p ]" },
-    { desc = "Export Markdown to HTML (Pandoc)",  keys = "[ ␣ Space ] [ m ] [ e ] [ h ]" },
-    { desc = "Open Media under cursor in MPV",    keys = "[ ␣ Space ] [ o ] [ v ]" },
-  }},
-  { category = "UI & THEME TOGGLES", items = {
-    { desc = "Toggle Auto-Suggestions (cmp)",     keys = "[ ␣ Space ] [ u ] [ a ]" },
-    { desc = "Reload Pywal Wallpaper Tint",       keys = "[ ␣ Space ] [ u ] [ w ]" },
-    { desc = "Toggle Wallpaper Tint (On/Off)",    keys = "[ ␣ Space ] [ u ] [ W ]" },
-  }},
-  { category = "TERMINAL", items = {
-    { desc = "Toggle Floating Terminal",          keys = "[ 󰘵 Ctrl ] + [ \\ ]" },
-    { desc = "Terminal Layouts (Float/Horiz/Vert)",keys = "[ ␣ Space ] [ t ] [ f / h / v / t ]" },
-  }},
-  { category = "WINDOW CONTROLS (DRAG & RESIZE)", items = {
+-- The shortcut list is generated from the live keymaps (every map with a `desc`),
+-- so it can't drift from the real bindings. Neovim's own default maps are left
+-- out via a snapshot taken in init.lua before the config runs.
+local MODES = { "n", "x", "i", "t" }
+local MODE_LABEL = { x = "Visual", i = "Insert", t = "Terminal" }
+local SKIP_LHS = { ["<C-_>"] = true } -- terminal alias of <C-/>
+
+local defaults -- set of "mode\0lhs\0desc" present before the user config loaded
+
+function M.snapshot_defaults()
+  defaults = {}
+  for _, mode in ipairs(MODES) do
+    for _, km in ipairs(vim.api.nvim_get_keymap(mode)) do
+      defaults[mode .. "\0" .. km.lhs .. "\0" .. tostring(km.desc)] = true
+    end
+  end
+end
+
+-- Category rules, first match wins; `lhs` has the leader written as <leader>
+local CATEGORIES = {
+  { name = "LSP & CODE INTELLIGENCE", match = function(lhs, desc)
+      return desc:find("^LSP:") or lhs:find("^<leader>c") or lhs:find("^<leader>[dD]$") or lhs == "<leader>rn"
+        or lhs == "<leader>uh" or desc:lower():find("reference")
+    end },
+  { name = "SPLITS & WINDOWS", match = function(lhs)
+      return lhs:find("^<leader>s") or lhs:find("^<C%-[HJKLhjkl]>$")
+        or vim.list_contains({ "<C-Up>", "<C-Down>", "<C-Left>", "<C-Right>" }, lhs)
+    end },
+  { name = "MINIMAP", match = function(_, desc) return desc:find("Minimap") end },
+  { name = "FILES & SEARCH", match = function(lhs)
+      return lhs:find("^<leader>f") or lhs == "<leader>e" or lhs == "<leader>o" or lhs == "-"
+    end },
+  { name = "BUFFERS & TABS", match = function(lhs)
+      return lhs:find("^<leader>b") or lhs == "[b" or lhs == "]b" or lhs == "<Tab>" or lhs == "<S-Tab>"
+    end },
+  { name = "GIT", match = function(lhs) return lhs:find("^<leader>g") or lhs == "[h" or lhs == "]h" end },
+  { name = "MARKDOWN & MEDIA", match = function(lhs) return lhs:find("^<leader>m") or lhs == "<leader>ov" end },
+  { name = "RUN CODE", match = function(lhs) return lhs:find("^<leader>r") end },
+  { name = "TERMINAL", match = function(lhs) return lhs:find("^<leader>t") or lhs == "<C-Bslash>" or lhs == "<C-\\>" end },
+  { name = "UI, THEME & HELP", match = function(lhs) return lhs:find("^<leader>[uk?hwq]") end },
+  { name = "EDITING", match = function() return true end },
+}
+
+local SPECIAL = {
+  Space = "␣ Space", Tab = "󰌌 Tab", CR = "Enter", Esc = "Esc", BS = "Backspace",
+  Up = "↑", Down = "↓", Left = "←", Right = "→", lt = "<", Bslash = "\\", Bar = "|",
+}
+local MOD = { C = "󰘵 Ctrl", S = "󰘶 Shift", M = "Alt", A = "Alt" }
+
+-- "<leader>sv" -> "[ ␣ Space ] [ s ] [ v ]", "<C-S-v>" -> "[ Ctrl ] [ Shift ] + [ v ]"
+local function render_keys(lhs)
+  local parts = {}
+  local i = 1
+  while i <= #lhs do
+    local special = lhs:match("^<[^<>]+>", i)
+    if special and special == "<leader>" then
+      parts[#parts + 1] = "[ ␣ Space ]"
+      i = i + #special
+    elseif special then
+      local inner = special:sub(2, -2)
+      local mods = {}
+      while inner:find("^[CSMA]%-.") do
+        mods[#mods + 1] = "[ " .. MOD[inner:sub(1, 1)] .. " ]"
+        inner = inner:sub(3)
+      end
+      local key = SPECIAL[inner] or (#mods > 0 and #inner == 1 and inner:lower()) or inner
+      local keycap = "[ " .. key .. " ]"
+      parts[#parts + 1] = #mods > 0 and (table.concat(mods, " ") .. " + " .. keycap) or keycap
+      i = i + #special
+    else
+      local ch = lhs:match("^[%z\1-\127\194-\244][\128-\191]*", i)
+      parts[#parts + 1] = "[ " .. (ch == " " and "␣ Space" or ch) .. " ]"
+      i = i + #ch
+    end
+  end
+  return table.concat(parts, " ")
+end
+
+local function collect_rows()
+  local leader = vim.g.mapleader or "\\"
+  local rows, by_desc = {}, {}
+  local function add(mode, km)
+    local desc = km.desc
+    if not desc or desc == "" or km.lhs:find("^<Plug>") or SKIP_LHS[km.lhs] or desc:find("^which%-key") then
+      return
+    end
+    if defaults and defaults[mode .. "\0" .. km.lhs .. "\0" .. desc] then
+      return
+    end
+    local lhs = km.lhs:gsub("^<Space>", " ")
+    if leader == " " and lhs:sub(1, 1) == " " then
+      lhs = "<leader>" .. lhs:sub(2)
+    elseif leader ~= " " and lhs:sub(1, #leader) == leader then
+      lhs = "<leader>" .. lhs:sub(#leader + 1)
+    end
+    local row = by_desc[desc]
+    if not row then
+      row = { desc = desc:gsub("^LSP: ", ""), raw_desc = desc, lhs = {}, seen = {}, modes = {} }
+      by_desc[desc] = row
+      rows[#rows + 1] = row
+    end
+    row.modes[mode] = true
+    if not row.seen[lhs] then
+      row.seen[lhs] = true
+      table.insert(row.lhs, lhs)
+    end
+  end
+
+  for _, mode in ipairs(MODES) do
+    for _, km in ipairs(vim.api.nvim_get_keymap(mode)) do add(mode, km) end
+    -- buffer-local maps (LSP, git) from regular file buffers
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buftype == "" then
+        for _, km in ipairs(vim.api.nvim_buf_get_keymap(buf, mode)) do add(mode, km) end
+      end
+    end
+  end
+  return rows
+end
+
+function M.build_sections()
+  local sections, by_name = {}, {}
+  for _, cat in ipairs(CATEGORIES) do
+    by_name[cat.name] = { category = cat.name, items = {} }
+  end
+  for _, row in ipairs(collect_rows()) do
+    table.sort(row.lhs, function(a, b) return #a < #b or (#a == #b and a < b) end)
+    local cat
+    for _, c in ipairs(CATEGORIES) do
+      if c.match(row.lhs[1], row.raw_desc) then cat = c break end
+    end
+    local desc = row.desc
+    if not row.modes.n then
+      for _, m in ipairs(MODES) do
+        if row.modes[m] and MODE_LABEL[m] then desc = desc .. " (" .. MODE_LABEL[m] .. ")" break end
+      end
+    end
+    local keys = vim.tbl_map(render_keys, row.lhs)
+    table.insert(by_name[cat.name].items, { desc = desc, keys = table.concat(keys, "  or  ") })
+  end
+  for _, cat in ipairs(CATEGORIES) do
+    local s = by_name[cat.name]
+    if #s.items > 0 then
+      table.sort(s.items, function(a, b) return a.desc < b.desc end)
+      sections[#sections + 1] = s
+    end
+  end
+  for _, s in ipairs(M.static_sections) do sections[#sections + 1] = s end
+  return sections
+end
+
+-- Not keymaps: controls of the cheatsheet window itself (see attach_draggable)
+M.static_sections = {
+  { category = "THIS WINDOW (DRAG & RESIZE)", items = {
     { desc = "Mouse: Drag Window Body",           keys = "[ Click & Drag ]" },
     { desc = "Mouse: Drag Bottom/Right Edge",     keys = "[ Drag Border / Corner ]" },
     { desc = "Keyboard: Move Window Position",    keys = "[ Alt ] + [ ↑ / ↓ / ← / → ]" },
     { desc = "Keyboard: Resize Window Size",      keys = "[ + / - ]  or  [ > / < ]" },
     { desc = "Keyboard: Re-center Window",        keys = "[ = ]" },
-  }},
-  { category = "CODE RUNNER", items = {
-    { desc = "Run Code (Smart Detect)",           keys = "[ ␣ Space ] [ r ] [ r ]" },
-    { desc = "Run Single File",                   keys = "[ ␣ Space ] [ r ] [ f ]" },
-    { desc = "Run Project (Needs config)",        keys = "[ ␣ Space ] [ r ] [ p ]" },
-    { desc = "Close Runner",                      keys = "[ ␣ Space ] [ r ] [ x ]" },
   }},
 }
 
@@ -247,11 +320,17 @@ function M.open()
   local lines = {}
   local highlights = {}
 
-  local col_desc_width = 44
+  local sections = M.build_sections()
+  local col_desc_width = 30
+  for _, cat in ipairs(sections) do
+    for _, item in ipairs(cat.items) do
+      col_desc_width = math.max(col_desc_width, #item.desc + 2)
+    end
+  end
 
   table.insert(lines, "")
 
-  for _, cat in ipairs(shortcuts_data) do
+  for _, cat in ipairs(sections) do
     table.insert(lines, "  " .. cat.category)
     local cat_line_idx = #lines - 1
     table.insert(highlights, { line = cat_line_idx, start_col = 2, end_col = #lines[#lines], hl = "KbdHeader" })
@@ -308,11 +387,15 @@ function M.open()
   -- Apply syntax highlights
   local ns = vim.api.nvim_create_namespace("gnome_cheatsheet")
   for _, h in ipairs(highlights) do
-    vim.api.nvim_buf_add_highlight(buf, ns, h.hl, h.line, h.start_col, h.end_col)
+    vim.api.nvim_buf_set_extmark(buf, ns, h.line, h.start_col, { end_col = h.end_col, hl_group = h.hl })
   end
 
   -- Calculate geometry
-  local win_width = 82
+  local win_width = 0
+  for _, l in ipairs(lines) do
+    win_width = math.max(win_width, vim.fn.strdisplaywidth(l) + 2)
+  end
+  win_width = math.min(win_width, vim.o.columns - 4)
   local win_height = math.min(#lines + 2, math.floor(vim.o.lines * 0.85))
   local row = math.floor((vim.o.lines - win_height) / 2)
   local col = math.floor((vim.o.columns - win_width) / 2)

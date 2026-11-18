@@ -12,13 +12,6 @@ return {
     },
   },
 
-  -- Commenting motions (gcc, gc in visual)
-  {
-    "numToStr/Comment.nvim",
-    event = { "BufReadPre", "BufNewFile" },
-    opts = {},
-  },
-
   -- Learn indentation dynamically from existing codebase (Tabs vs Spaces, 2 vs 4 vs 8)
   {
     "NMAC427/guess-indent.nvim",
@@ -60,18 +53,35 @@ return {
         lua = { "stylua" },
         sh = { "shfmt" },
       },
+      formatters = {
+        -- stylua defaults to tabs; without a project stylua.toml/.editorconfig,
+        -- follow the buffer's own indentation (same as conform's shfmt rule)
+        stylua = {
+          prepend_args = function(_, ctx)
+            local cfg = vim.fs.find({ "stylua.toml", ".stylua.toml", ".editorconfig" }, { path = ctx.dirname, upward = true })[1]
+            if cfg or not vim.bo[ctx.buf].expandtab then
+              return {}
+            end
+            return { "--indent-type", "Spaces", "--indent-width", tostring(ctx.shiftwidth) }
+          end,
+        },
+      },
       format_on_save = function(bufnr)
         if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
           return
         end
-        return { timeout_ms = 800, lsp_fallback = true }
+        -- Markdown is formatted only on demand (<leader>cf): prettier rewrites bullets
+        if vim.bo[bufnr].filetype == "markdown" then
+          return
+        end
+        return { timeout_ms = 800, lsp_format = "fallback" }
       end,
     },
     keys = {
       {
         "<leader>cf",
         function()
-          require("conform").format({ async = true, lsp_fallback = true })
+          require("conform").format({ async = true, lsp_format = "fallback" })
         end,
         mode = { "n", "v" },
         desc = "Format Buffer",

@@ -71,6 +71,8 @@ return {
         unchecked = { icon = "󰄱 " },
         checked = { icon = "󰄵 " },
       },
+      -- no latex parser / latex2text converter installed; avoids checkhealth noise
+      latex = { enabled = false },
     },
   },
 
@@ -198,7 +200,6 @@ return {
         dashboard.button("r", "     Recent Files", ":Telescope oldfiles <CR>"),
         dashboard.button("g", "     Find Text (Live Grep)", ":Telescope live_grep <CR>"),
         dashboard.button("o", "  󰉋   File Manager (Oil)", ":Oil <CR>"),
-        dashboard.button("b", "     Folder Browser", ":Telescope file_browser <CR>"),
         dashboard.button("k", "     Keymaps & Shortcuts", ":CheatSheet <CR>"),
         dashboard.button("n", "     New File", ":ene <BAR> startinsert <CR>"),
         dashboard.button("u", "  󰚰   Sync Plugins", ":Lazy sync <CR>"),
@@ -228,7 +229,7 @@ return {
     end,
   },
 
-  -- Telescope Fuzzy Finder + File Browser + Native C Sorter
+  -- Telescope Fuzzy Finder + Native C Sorter
   {
     "nvim-telescope/telescope.nvim",
     cmd = "Telescope",
@@ -238,7 +239,6 @@ return {
         "nvim-telescope/telescope-fzf-native.nvim",
         build = "make",
       },
-      "nvim-telescope/telescope-file-browser.nvim",
     },
     config = function()
       local telescope = require("telescope")
@@ -256,16 +256,8 @@ return {
             height = 0.80,
           },
         },
-        extensions = {
-          file_browser = {
-            theme = "ivy",
-            hijack_netrw = false,
-            hidden = true,
-          },
-        },
       })
       pcall(telescope.load_extension, "fzf")
-      pcall(telescope.load_extension, "file_browser")
     end,
   },
 
@@ -375,7 +367,7 @@ return {
     end,
     keys = {
       { "<leader>mm", "<cmd>MinimapToggle<cr>", desc = "Toggle Minimap (code-minimap)" },
-      { "<leader>mr", "<cmd>MinimapRefresh<cr>", desc = "Refresh Minimap" },
+      { "<leader>mR", "<cmd>MinimapRefresh<cr>", desc = "Refresh Minimap" },
       { "<leader>mc", "<cmd>MinimapClose<cr>", desc = "Close Minimap" },
     },
   },
