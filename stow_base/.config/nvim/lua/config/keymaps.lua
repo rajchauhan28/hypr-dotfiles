@@ -83,6 +83,10 @@ map("n", "<leader>e", "<cmd>Neotree toggle<cr>", { desc = "Toggle Neo-tree" })
 map("n", "<leader>ff", "<cmd>Telescope find_files<cr>", { desc = "Find Files" })
 map("n", "<leader>fg", "<cmd>Telescope live_grep<cr>", { desc = "Search Text Across Project" })
 map("n", "<leader>fr", "<cmd>Telescope oldfiles<cr>", { desc = "Recent Files" })
+map("n", "<leader>fb", "<cmd>Telescope buffers<cr>", { desc = "Open Buffers" })
+map("n", "<leader>fd", "<cmd>Telescope diagnostics<cr>", { desc = "Workspace Diagnostics" })
+map("n", "<leader>fh", "<cmd>Telescope help_tags<cr>", { desc = "Search Help" })
+-- <leader>fs (document symbols) is buffer-local, set on LspAttach in plugins/lsp.lua
 
 -- ---------------------------------------------------------------------------
 -- Markdown Tools, Previews & Exporters
@@ -143,8 +147,9 @@ end, { desc = "Export Markdown to HTML" })
 
 -- ---------------------------------------------------------------------------
 -- Media Viewer (Launch video/gif/audio under cursor in MPV)
+-- Under <leader>m, not <leader>o: a <leader>ov map made Oil's <leader>o wait for timeoutlen
 -- ---------------------------------------------------------------------------
-map("n", "<leader>ov", function()
+map("n", "<leader>mv", function()
   local cfile = vim.fn.expand("<cfile>")
   if cfile == "" then
     vim.notify("No file under cursor", vim.log.levels.WARN)
@@ -164,44 +169,9 @@ for _, lhs in ipairs({ "<C-/>", "<C-_>" }) do
 end
 
 -- ---------------------------------------------------------------------------
--- Quick Polyglot Code Runner (<leader>r)
+-- Code Runner: code_runner.nvim (plugins/runner.lua) owns <leader>rr/rf/rp/rx.
+-- No bare <leader>r map: it would make <leader>rn and the runner keys pause.
 -- ---------------------------------------------------------------------------
-map("n", "<leader>r", function()
-  local filetype = vim.bo.filetype
-  local file = vim.fn.expand("%")
-  local fileroot = vim.fn.expand("%:r")
-  local cmd = ""
-
-  if filetype == "python" then
-    cmd = "python3 " .. file
-  elseif filetype == "rust" then
-    cmd = "cargo run"
-  elseif filetype == "javascript" then
-    cmd = "node " .. file
-  elseif filetype == "typescript" then
-    cmd = "ts-node " .. file
-  elseif filetype == "c" then
-    cmd = "gcc " .. file .. " -o " .. fileroot .. " && ./" .. fileroot
-  elseif filetype == "cpp" then
-    cmd = "g++ " .. file .. " -o " .. fileroot .. " && ./" .. fileroot
-  elseif filetype == "cs" then
-    cmd = "dotnet run"
-  elseif filetype == "asm" or filetype == "nasm" then
-    cmd = "nasm -f elf64 " .. file .. " -o " .. fileroot .. ".o && ld " .. fileroot .. ".o -o " .. fileroot .. " && ./" .. fileroot
-  elseif filetype == "lua" then
-    cmd = "lua " .. file
-  elseif filetype == "go" then
-    cmd = "go run " .. file
-  elseif filetype == "sh" then
-    cmd = "bash " .. file
-  else
-    vim.notify("No execution rule for filetype: " .. filetype, vim.log.levels.WARN)
-    return
-  end
-
-  vim.cmd("w")
-  vim.cmd("TermExec cmd='" .. cmd .. "' direction=float")
-end, { desc = "Run Current File" })
 
 -- ---------------------------------------------------------------------------
 -- Terminal Toggles

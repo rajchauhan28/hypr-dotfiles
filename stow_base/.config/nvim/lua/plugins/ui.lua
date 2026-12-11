@@ -106,8 +106,9 @@ return {
         override = {
           ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
           ["vim.lsp.util.stylize_markdown"] = true,
-          ["cmp.entry.get_documentation"] = true,
         },
+        -- blink.cmp shows signature help (plugins/completion.lua); two popups otherwise
+        signature = { enabled = false },
       },
       presets = {
         bottom_search = true,
@@ -132,7 +133,8 @@ return {
       spec = {
         { "<leader>s", group = "Splits & Windows" },
         { "<leader>f", group = "Find / Telescope" },
-        { "<leader>m", group = "Markdown Tools" },
+        { "<leader>m", group = "Markdown & Media" },
+        { "<leader>r", group = "Run & Rename" },
         { "<leader>c", group = "Code & LSP" },
         { "<leader>g", group = "Git" },
         { "<leader>t", group = "Terminal" },

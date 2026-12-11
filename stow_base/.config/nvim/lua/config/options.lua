@@ -79,7 +79,7 @@ vim.api.nvim_create_autocmd("FileType", {
     end
   end,
 })
--- Toggle Auto Suggestions (nvim-cmp)
+-- Toggle Auto Suggestions (blink.cmp reads vim.g.cmp_enabled in completion.menu.auto_show)
 vim.api.nvim_create_user_command("ToggleAutoSuggest", function()
   if vim.g.cmp_enabled == false then
     vim.g.cmp_enabled = true

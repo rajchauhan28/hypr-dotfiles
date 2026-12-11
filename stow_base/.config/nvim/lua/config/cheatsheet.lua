@@ -46,7 +46,7 @@ local CATEGORIES = {
       return lhs:find("^<leader>b") or lhs == "[b" or lhs == "]b" or lhs == "<Tab>" or lhs == "<S-Tab>"
     end },
   { name = "GIT", match = function(lhs) return lhs:find("^<leader>g") or lhs == "[h" or lhs == "]h" end },
-  { name = "MARKDOWN & MEDIA", match = function(lhs) return lhs:find("^<leader>m") or lhs == "<leader>ov" end },
+  { name = "MARKDOWN & MEDIA", match = function(lhs) return lhs:find("^<leader>m") end },
   { name = "RUN CODE", match = function(lhs) return lhs:find("^<leader>r") end },
   { name = "TERMINAL", match = function(lhs) return lhs:find("^<leader>t") or lhs == "<C-Bslash>" or lhs == "<C-\\>" end },
   { name = "UI, THEME & HELP", match = function(lhs) return lhs:find("^<leader>[uk?hwq]") end },

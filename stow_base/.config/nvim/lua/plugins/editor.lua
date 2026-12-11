@@ -36,7 +36,13 @@ return {
     cmd = { "ConformInfo" },
     opts = {
       formatters_by_ft = {
-        python = { "ruff_format", "black", stop_after_first = true },
+        -- ruff: sort imports, then format; black only when ruff is missing
+        python = function(bufnr)
+          if require("conform").get_formatter_info("ruff_format", bufnr).available then
+            return { "ruff_organize_imports", "ruff_format" }
+          end
+          return { "black" }
+        end,
         rust = { "rustfmt" },
         javascript = { "prettier", "biome", stop_after_first = true },
         typescript = { "prettier", "biome", stop_after_first = true },
@@ -112,13 +118,13 @@ return {
 
         map("n", "]h", function()
           if vim.wo.diff then return "]h" end
-          vim.schedule(function() gs.next_hunk() end)
+          vim.schedule(function() gs.nav_hunk("next") end)
           return "<Ignore>"
         end, { expr = true, desc = "Next Git Hunk" })
 
         map("n", "[h", function()
           if vim.wo.diff then return "[h" end
-          vim.schedule(function() gs.prev_hunk() end)
+          vim.schedule(function() gs.nav_hunk("prev") end)
           return "<Ignore>"
         end, { expr = true, desc = "Prev Git Hunk" })
 

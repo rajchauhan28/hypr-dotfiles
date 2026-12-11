@@ -47,11 +47,11 @@ return {
     dependencies = {
       "williamboman/mason.nvim",
       "williamboman/mason-lspconfig.nvim",
-      "hrsh7th/cmp-nvim-lsp", -- completion capabilities (cmp itself: plugins/completion.lua)
+      "saghen/blink.cmp", -- completion capabilities (blink itself: plugins/completion.lua)
     },
     config = function()
       local mason_lspconfig = require("mason-lspconfig")
-      local capabilities = require("cmp_nvim_lsp").default_capabilities()
+      local capabilities = require("blink.cmp").get_lsp_capabilities()
 
       -- Setup LSP diagnostics visuals
       local signs = { Error = " ", Warn = " ", Hint = "󰠠 ", Info = " " }
@@ -90,6 +90,7 @@ return {
           map("n", "grr", "<cmd>Telescope lsp_references<cr>", "Find References")
           map("n", "gi", "<cmd>Telescope lsp_implementations<cr>", "Go to Implementation")
           map("n", "K", vim.lsp.buf.hover, "Hover Documentation")
+          map("n", "<leader>fs", "<cmd>Telescope lsp_document_symbols<cr>", "Document Symbols")
           map("n", "<leader>ca", vim.lsp.buf.code_action, "Code Action")
           map("n", "<leader>rn", vim.lsp.buf.rename, "Smart Rename")
           -- vim.diagnostic.goto_prev/next are deprecated (removed in 0.13)
@@ -114,6 +115,18 @@ return {
       -- Server settings. mason-lspconfig v2 dropped `handlers`: it calls
       -- vim.lsp.enable() for every installed server, which reads vim.lsp.config.
       vim.lsp.config("*", { capabilities = capabilities })
+      vim.lsp.config("clangd", {
+        cmd = {
+          "clangd",
+          "--background-index",
+          "--clang-tidy",
+          "--header-insertion=iwyu",
+          "--completion-style=detailed",
+        },
+        -- explicit list keeps CUDA in and drops lspconfig's c.doxygen/cpp.doxygen,
+        -- which checkhealth flags as unknown filetypes
+        filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },
+      })
       vim.lsp.config("lua_ls", {
         settings = {
           Lua = {
