@@ -57,6 +57,11 @@ plugins=(
 
 source $ZSH/oh-my-zsh.sh
 
+# NTFS mounts (dmask=0000) make every dir 777, so the default ow/tw colors
+# (blue/black on green) paint whole trees. Draw them as normal bold-blue dirs.
+export LS_COLORS="${LS_COLORS}:ow=01;34:tw=01;34"
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
 # =============================================================================
 # THEME SELECTION (TAILORED FOR YOUR WORKFLOW)
 # =============================================================================
